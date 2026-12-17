@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Joining your game…</title>
+<style>
+  body { font-family: -apple-system, system-ui, sans-serif; display: grid; place-items: center;
+         min-height: 100vh; margin: 0; background: #f6f6f4; color: #222; }
+  main { text-align: center; padding: 2rem; max-width: 30rem; }
+  code { word-break: break-all; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Joining your game…</h1>
+  <p id="status">If the TurnTracker app is installed, it should open any second.</p>
+  <p id="manual" hidden>If nothing happened, type this address into your browser
+     (you must be on the same Wi‑Fi as the table):<br><br><code id="target"></code></p>
+</main>
+<script>
+(function () {
+  var m = /h=([^&]+)&p=([^&]+)&t=([^&]+)/.exec(location.hash || "");
+  var status = document.getElementById("status");
+  if (!m) { status.textContent = "Scan the QR code on the table to join a game."; return; }
+  var host = decodeURIComponent(m[1]);
+  var port = m[2];
+  var token = m[3];
+  if (!/^[A-Za-z0-9.\-:\[\]%]+$/.test(host) || !/^[0-9]{1,5}$/.test(port) ||
+      !/^[A-Za-z0-9_\-]{1,128}$/.test(token)) {
+    status.textContent = "That join link looks malformed. Ask the host for a fresh QR code.";
+    return;
+  }
+  var url = "http://" + host + ":" + port + "/?t=" + encodeURIComponent(token);
+  document.getElementById("target").textContent = url;
+  window.location.replace(url);
+  setTimeout(function () { document.getElementById("manual").hidden = false; }, 3000);
+})();
+</script>
+</body>
+</html>
